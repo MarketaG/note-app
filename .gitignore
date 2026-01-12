@@ -1,0 +1,23 @@
+# Qt Creator temporary files
+*.pro.user
+*.autosave
+*.user
+*.user.*.backup
+
+# Build directories
+build/
+debug/
+release/
+
+# Binary files
+*.exe
+*.out
+*.o
+
+# SQLite databases
+# *.db
+
+# macOS / Linux specific files
+.DS_Store
+*.swp
+
