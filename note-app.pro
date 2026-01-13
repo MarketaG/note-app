@@ -14,15 +14,18 @@ SOURCES += \
     main.cpp \
     src/ui/mainwindow.cpp \
     src/database/database.cpp \
-    src/models/task.cpp
+    src/models/task.cpp \
+    src/ui/taskdialog.cpp
 
 HEADERS += \
     src/ui/mainwindow.h \
     src/database/database.h \
-    src/models/task.h
+    src/models/task.h \
+    src/ui/taskdialog.h
 
 FORMS += \
-    src/ui/mainwindow.ui
+    src/ui/mainwindow.ui \
+    src/ui/taskdialog.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
