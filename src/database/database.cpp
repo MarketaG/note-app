@@ -1,22 +1,30 @@
 #include "database.h"
+
+#include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QSqlError>
 #include <QDebug>
-#include <QDir>
+#include <QCoreApplication>
 
-const QString Database::DB_PATH = "tasks.db";
+#include "models/task.h"
+
+QString Database::dbPath()
+{
+    // database will be stored directly in the application directory
+    return QCoreApplication::applicationDirPath() + "/tasks.db";
+}
 
 bool Database::connect()
 {
     QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
-    db.setDatabaseName(DB_PATH);
-    
+    db.setDatabaseName(dbPath());
+
     if (!db.open()) {
-        qDebug() << "Database connection error:" << db.lastError().text();
+        qDebug() << "Database error:" << db.lastError().text();
         return false;
     }
-    
-    qDebug() << "Database connected successfully!";
+
+    qDebug() << "Database connected at:" << dbPath();
     createTables();
     return true;
 }
@@ -24,25 +32,67 @@ bool Database::connect()
 void Database::createTables()
 {
     QSqlQuery query;
-    
-    // project table
-    query.exec("CREATE TABLE IF NOT EXISTS projects ("
-               "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-               "name TEXT NOT NULL, "
-               "color TEXT DEFAULT '#3498db', "
-               "created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
-    
-    // task table
-    query.exec("CREATE TABLE IF NOT EXISTS tasks ("
-               "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-               "title TEXT NOT NULL, "
-               "description TEXT, "
-               "priority INTEGER DEFAULT 0, "
-               "status INTEGER DEFAULT 0, "
-               "deadline DATE, "
-               "project_id INTEGER, "
-               "created_at DATETIME DEFAULT CURRENT_TIMESTAMP, "
-               "FOREIGN KEY (project_id) REFERENCES projects(id))");
-    
-    qDebug() << "Tables created!";
+
+    query.exec(
+        "CREATE TABLE IF NOT EXISTS projects ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "name TEXT NOT NULL, "
+        "color TEXT DEFAULT '#3498db', "
+        "created_at DATETIME DEFAULT CURRENT_TIMESTAMP)"
+        );
+
+    query.exec(
+        "CREATE TABLE IF NOT EXISTS tasks ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "title TEXT NOT NULL, "
+        "description TEXT, "
+        "priority INTEGER DEFAULT 0, "
+        "status INTEGER DEFAULT 0, "
+        "deadline DATE, "
+        "project_id INTEGER, "
+        "created_at DATETIME DEFAULT CURRENT_TIMESTAMP)"
+        );
+
+    // insert test data only if empty
+    query.exec("SELECT COUNT(*) FROM projects");
+    if (query.next() && query.value(0).toInt() == 0) {
+        query.exec(
+            "INSERT INTO projects (name, color) VALUES "
+            "('Personal', '#3498db'), "
+            "('School', '#e74c3c'), "
+            "('Work', '#2ecc71')"
+            );
+
+        query.exec(
+            "INSERT INTO tasks (title, description, priority, status, deadline, project_id) VALUES "
+            "('Shopping', 'Buy milk', 0, 0, '2026-01-20', 1), "
+            "('Qt project', 'Finish app', 2, 1, '2026-01-16', 2), "
+            "('Email', 'Reply', 1, 0, '2026-01-15', 3)"
+            );
+
+        qDebug() << "Test data inserted";
+    }
+}
+
+QList<Task> Database::getAllTasks()
+{
+    QList<Task> tasks;
+    QSqlQuery query(
+        "SELECT id, title, description, priority, status, deadline, project_id FROM tasks"
+        );
+
+    while (query.next()) {
+        Task task(
+            query.value(0).toInt(),
+            query.value(1).toString(),
+            query.value(2).toString(),
+            query.value(3).toInt(),
+            query.value(4).toInt(),
+            query.value(5).toDate(),
+            query.value(6).toInt()
+            );
+        tasks.append(task);
+    }
+
+    return tasks;
 }
