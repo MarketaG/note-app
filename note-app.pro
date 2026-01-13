@@ -1,4 +1,4 @@
-QT       += core gui
+QT       += core gui sql
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -12,10 +12,12 @@ INCLUDEPATH += src
 # Source files
 SOURCES += \
     main.cpp \
-    src/ui/mainwindow.cpp
+    src/ui/mainwindow.cpp \
+    src/database/database.cpp
 
 HEADERS += \
-    src/ui/mainwindow.h
+    src/ui/mainwindow.h \
+    src/database/database.h
 
 FORMS += \
     src/ui/mainwindow.ui
