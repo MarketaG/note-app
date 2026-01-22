@@ -18,9 +18,11 @@ public:
 
     Task getTask() const;
     void setTask(const Task& task);
+    void setDefaultProject(int projectId);
 
 private:
     Ui::TaskDialog *ui;
+    void loadProjects();
 };
 
 #endif

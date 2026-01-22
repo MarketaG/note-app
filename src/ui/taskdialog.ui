@@ -35,7 +35,7 @@
      <x>40</x>
      <y>40</y>
      <width>351</width>
-     <height>251</height>
+     <height>267</height>
     </rect>
    </property>
    <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -50,6 +50,20 @@
       </item>
       <item>
        <widget class="QLineEdit" name="titleLineEdit"/>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_7">
+      <item>
+       <widget class="QLabel" name="label_7">
+        <property name="text">
+         <string>Project:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="projectComboBox"/>
       </item>
      </layout>
     </item>

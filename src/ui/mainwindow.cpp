@@ -79,27 +79,30 @@ void MainWindow::loadTasks()
 
 void MainWindow::onNewTaskClicked()
 {
+    TaskDialog dialog(this);
+
     // find out the current project
     QListWidgetItem *item = ui->projectListWidget->currentItem();
-    int projectId = 1;  // default
     if (item) {
-        projectId = item->data(Qt::UserRole).toInt();
-        if (projectId == 0) projectId = 1;  // "All" > use default
+        int projectId = item->data(Qt::UserRole).toInt();
+
+        // if not "All", pre-fill the project
+        if (projectId != 0) {
+            dialog.setDefaultProject(projectId);
+        }
     }
 
-    TaskDialog dialog(this);
     if (dialog.exec() == QDialog::Accepted) {
         Task task = dialog.getTask();
-        task.setProjectId(projectId);  // set up the right project
 
         if (Database::insertTask(task)) {
-            qDebug() << "Task saved!";
+            qDebug() << "Task saved in project:" << task.getProjectId();
 
-            // refresh according to the selected project
+            // refresh by selected category
             if (item && item->data(Qt::UserRole).toInt() == 0) {
-                loadTasks();  // All
+                loadTasks();
             } else {
-                onProjectSelected();  // refresh current project
+                onProjectSelected();
             }
         }
     }
