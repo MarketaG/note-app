@@ -17,6 +17,7 @@ public:
     int getPriority() const { return m_priority; }
     int getStatus() const { return m_status; }
     QDate getDeadline() const { return m_deadline; }
+    int getProjectId() const { return m_projectId; }
 
     QString getPriorityString() const;
     QString getStatusString() const;

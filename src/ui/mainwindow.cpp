@@ -8,6 +8,8 @@
 #include <QTableWidgetItem>
 #include <QDebug>
 #include <QPushButton>
+#include <QMenu>
+#include <QPoint>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -19,6 +21,10 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(ui->newTaskButton, &QPushButton::clicked,
             this, &MainWindow::onNewTaskClicked);
+
+    // context menu
+    connect(ui->taskTableWidget, &QTableWidget::customContextMenuRequested,
+            this, &MainWindow::showContextMenu);
 
     loadTasks();
 }
@@ -60,7 +66,33 @@ void MainWindow::onNewTaskClicked()
 
         if (Database::insertTask(task)) {
             qDebug() << "Task saved!";
-            loadTasks();  // Refresh tabulky
+            loadTasks();
         }
     }
+}
+
+void MainWindow::showContextMenu(const QPoint &pos)
+{
+    QMenu contextMenu(this);
+
+    QAction *editAction = contextMenu.addAction("Edit");
+    QAction *deleteAction = contextMenu.addAction("Delete");
+
+    QAction *selectedAction = contextMenu.exec(ui->taskTableWidget->mapToGlobal(pos));
+
+    if (selectedAction == editAction) {
+        onEditTask();
+    } else if (selectedAction == deleteAction) {
+        onDeleteTask();
+    }
+}
+
+void MainWindow::onEditTask()
+{
+    qDebug() << "Edit task - TODO";
+}
+
+void MainWindow::onDeleteTask()
+{
+    qDebug() << "Delete task - TODO";
 }

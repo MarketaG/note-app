@@ -17,6 +17,9 @@ public:
 
 private slots:
     void onNewTaskClicked();
+    void showContextMenu(const QPoint &pos);
+    void onEditTask();
+    void onDeleteTask();
 
 private:
     Ui::MainWindow *ui;
