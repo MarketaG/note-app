@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>837</width>
+    <width>990</width>
     <height>646</height>
    </rect>
   </property>
@@ -33,9 +33,9 @@
     <property name="geometry">
      <rect>
       <x>20</x>
-      <y>40</y>
+      <y>20</y>
       <width>201</width>
-      <height>401</height>
+      <height>581</height>
      </rect>
     </property>
     <property name="styleSheet">
@@ -43,12 +43,12 @@
 background-color: white;
 }</string>
     </property>
-    <widget class="QWidget" name="">
+    <widget class="QWidget" name="layoutWidget">
      <property name="geometry">
       <rect>
-       <x>20</x>
+       <x>10</x>
        <y>10</y>
-       <width>161</width>
+       <width>181</width>
        <height>27</height>
       </rect>
      </property>
@@ -75,14 +75,24 @@ background-color: white;
       </item>
      </layout>
     </widget>
+    <widget class="QListWidget" name="projectListWidget">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>51</y>
+       <width>181</width>
+       <height>521</height>
+      </rect>
+     </property>
+    </widget>
    </widget>
    <widget class="QWidget" name="centerPanel" native="true">
     <property name="geometry">
      <rect>
-      <x>220</x>
-      <y>40</y>
-      <width>311</width>
-      <height>401</height>
+      <x>230</x>
+      <y>20</y>
+      <width>451</width>
+      <height>581</height>
      </rect>
     </property>
     <property name="styleSheet">
@@ -93,10 +103,10 @@ background-color: white;
     <widget class="QTableWidget" name="taskTableWidget">
      <property name="geometry">
       <rect>
-       <x>50</x>
-       <y>40</y>
-       <width>256</width>
-       <height>192</height>
+       <x>10</x>
+       <y>50</y>
+       <width>411</width>
+       <height>521</height>
       </rect>
      </property>
      <property name="contextMenuPolicy">
@@ -134,18 +144,13 @@ background-color: white;
        <string>Deadline</string>
       </property>
      </column>
-     <column>
-      <property name="text">
-       <string>Description</string>
-      </property>
-     </column>
     </widget>
     <widget class="QPushButton" name="newTaskButton">
      <property name="geometry">
       <rect>
-       <x>180</x>
-       <y>0</y>
-       <width>80</width>
+       <x>10</x>
+       <y>10</y>
+       <width>201</width>
        <height>26</height>
       </rect>
      </property>
@@ -157,10 +162,10 @@ background-color: white;
    <widget class="QWidget" name="rightPanel" native="true">
     <property name="geometry">
      <rect>
-      <x>540</x>
-      <y>40</y>
+      <x>690</x>
+      <y>20</y>
       <width>291</width>
-      <height>401</height>
+      <height>581</height>
      </rect>
     </property>
     <property name="styleSheet">
@@ -175,7 +180,7 @@ background-color: white;
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>837</width>
+     <width>990</width>
      <height>23</height>
     </rect>
    </property>

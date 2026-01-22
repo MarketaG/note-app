@@ -3,6 +3,7 @@
 
 #include "database/database.h"
 #include "models/task.h"
+#include "models/project.h"
 #include "ui/taskdialog.h"
 
 #include <QTableWidgetItem>
@@ -11,6 +12,7 @@
 #include <QMenu>
 #include <QPoint>
 #include <QMessageBox>
+#include <QInputDialog>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -27,6 +29,13 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->taskTableWidget, &QTableWidget::customContextMenuRequested,
             this, &MainWindow::showContextMenu);
 
+    connect(ui->projectListWidget, &QListWidget::itemClicked,
+            this, &MainWindow::onProjectSelected);
+
+    connect(ui->newProjectButton, &QPushButton::clicked,
+            this, &MainWindow::onNewProjectClicked);
+
+    loadProjects();
     loadTasks();
 }
 
@@ -52,8 +61,6 @@ void MainWindow::loadTasks()
                                      new QTableWidgetItem(task.getStatusString()));
         ui->taskTableWidget->setItem(i, 3,
                                      new QTableWidgetItem(task.getDeadline().toString("dd.MM.yyyy")));
-        ui->taskTableWidget->setItem(i, 4,
-                                     new QTableWidgetItem(task.getDescription()));
     }
 
     qDebug() << "Tasks loaded into table!";
@@ -146,5 +153,75 @@ void MainWindow::onDeleteTask()
             qDebug() << "Task deleted!";
             loadTasks();
         }
+    }
+}
+
+void MainWindow::loadProjects()
+{
+    ui->projectListWidget->clear();
+
+    // add "All" item
+    QListWidgetItem *allItem = new QListWidgetItem("● All");
+    allItem->setData(Qt::UserRole, 0);  // ID 0 = all
+    ui->projectListWidget->addItem(allItem);
+
+    // load projects from the database
+    QList<Project> projects = Database::getAllProjects();
+
+    for (const Project &project : projects) {
+        QListWidgetItem *item = new QListWidgetItem("📁 " + project.getName());
+        item->setData(Qt::UserRole, project.getId());
+        ui->projectListWidget->addItem(item);
+    }
+
+    // select the first item (All)
+    ui->projectListWidget->setCurrentRow(0);
+}
+
+void MainWindow::onProjectSelected()
+{
+    QListWidgetItem *item = ui->projectListWidget->currentItem();
+    if (!item) return;
+
+    int projectId = item->data(Qt::UserRole).toInt();
+
+    if (projectId == 0) {
+        // All - show all
+        loadTasks();
+    } else {
+        // filter by project
+        loadTasksByProject(projectId);
+    }
+}
+
+void MainWindow::loadTasksByProject(int projectId)
+{
+    QList<Task> tasks = Database::getTasksByProject(projectId);
+
+    ui->taskTableWidget->setRowCount(tasks.size());
+
+    for (int i = 0; i < tasks.size(); ++i) {
+        const Task &task = tasks[i];
+
+        ui->taskTableWidget->setItem(i, 0, new QTableWidgetItem(task.getTitle()));
+        ui->taskTableWidget->setItem(i, 1, new QTableWidgetItem(task.getPriorityString()));
+        ui->taskTableWidget->setItem(i, 2, new QTableWidgetItem(task.getStatusString()));
+        ui->taskTableWidget->setItem(i, 3, new QTableWidgetItem(task.getDeadline().toString("dd.MM.yyyy")));
+    }
+
+    qDebug() << "Loaded" << tasks.size() << "tasks for project" << projectId;
+}
+
+void MainWindow::onNewProjectClicked()
+{
+    bool ok;
+    QString name = QInputDialog::getText(this, "New Project",
+                                         "Project name:", QLineEdit::Normal,
+                                         "", &ok);
+
+    if (ok && !name.isEmpty()) {
+        // TODO: add to database
+        qDebug() << "New project:" << name;
+        loadProjects();
     }
 }

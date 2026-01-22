@@ -20,10 +20,14 @@ private slots:
     void showContextMenu(const QPoint &pos);
     void onEditTask();
     void onDeleteTask();
+    void onProjectSelected();
+    void onNewProjectClicked();
 
 private:
     Ui::MainWindow *ui;
     void loadTasks();
+    void loadProjects();
+    void loadTasksByProject(int projectId);
 };
 
 #endif // MAINWINDOW_H
