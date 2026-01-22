@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QPoint>
+#include <QTableWidgetItem>
 
 class Task;
 
@@ -39,6 +40,7 @@ private:
     void showTaskDetail(const Task& task);
     void clearTaskDetail();
     void loadDetailProjects();
+    QTableWidgetItem* createPriorityItem(const Task& task);
 
     int currentTaskId = -1;
 };

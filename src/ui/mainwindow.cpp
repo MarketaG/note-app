@@ -64,45 +64,41 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+QTableWidgetItem* MainWindow::createPriorityItem(const Task& task)
+{
+    QTableWidgetItem *priorityItem = new QTableWidgetItem(task.getPriorityString());
+
+    // Nastav barvu podle priority
+    switch (task.getPriority()) {
+    case 0: // Low
+        priorityItem->setForeground(QBrush(QColor("#4CAF50")));  // Green
+        break;
+    case 1: // Medium
+        priorityItem->setForeground(QBrush(QColor("#FFC107")));  // Yellow
+        break;
+    case 2: // High
+        priorityItem->setForeground(QBrush(QColor("#FF9800")));  // Orange
+        break;
+    case 3: // Critical
+        priorityItem->setForeground(QBrush(QColor("#F44336")));  // Red
+        break;
+    }
+
+    return priorityItem;
+}
+
 void MainWindow::loadTasks()
 {
     QList<Task> tasks = Database::getAllTasks();
-
     ui->taskTableWidget->setRowCount(tasks.size());
 
     for (int i = 0; i < tasks.size(); ++i) {
         const Task &task = tasks[i];
 
-        // title
         ui->taskTableWidget->setItem(i, 0, new QTableWidgetItem(task.getTitle()));
-
-        // priority
-        QTableWidgetItem *priorityItem = new QTableWidgetItem(task.getPriorityString());
-
-        // set color according to priority
-        switch (task.getPriority()) {
-        case 0: // Low
-            priorityItem->setForeground(QBrush(QColor("#4CAF50")));  // green
-            break;
-        case 1: // Medium
-            priorityItem->setForeground(QBrush(QColor("#FFFBB1")));  // yellow
-            break;
-        case 2: // High
-            priorityItem->setForeground(QBrush(QColor("#FF9800")));  // orange
-            break;
-        case 3: // Critical
-            priorityItem->setForeground(QBrush(QColor("#F44336")));  // red
-            break;
-        }
-
-        ui->taskTableWidget->setItem(i, 1, priorityItem);
-
-        // status
+        ui->taskTableWidget->setItem(i, 1, createPriorityItem(task));
         ui->taskTableWidget->setItem(i, 2, new QTableWidgetItem(task.getStatusString()));
-
-        // deadline
-        ui->taskTableWidget->setItem(i, 3,
-                                     new QTableWidgetItem(task.getDeadline().toString("dd.MM.yyyy")));
+        ui->taskTableWidget->setItem(i, 3, new QTableWidgetItem(task.getDeadline().toString("dd.MM.yyyy")));
     }
 
     qDebug() << "Tasks loaded into table!";
@@ -288,14 +284,13 @@ void MainWindow::onProjectSelected()
 void MainWindow::loadTasksByProject(int projectId)
 {
     QList<Task> tasks = Database::getTasksByProject(projectId);
-
     ui->taskTableWidget->setRowCount(tasks.size());
 
     for (int i = 0; i < tasks.size(); ++i) {
         const Task &task = tasks[i];
 
         ui->taskTableWidget->setItem(i, 0, new QTableWidgetItem(task.getTitle()));
-        ui->taskTableWidget->setItem(i, 1, new QTableWidgetItem(task.getPriorityString()));
+        ui->taskTableWidget->setItem(i, 1, createPriorityItem(task));
         ui->taskTableWidget->setItem(i, 2, new QTableWidgetItem(task.getStatusString()));
         ui->taskTableWidget->setItem(i, 3, new QTableWidgetItem(task.getDeadline().toString("dd.MM.yyyy")));
     }
