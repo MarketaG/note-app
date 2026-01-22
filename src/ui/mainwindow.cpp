@@ -5,6 +5,7 @@
 #include "models/task.h"
 #include "models/project.h"
 #include "ui/taskdialog.h"
+#include "ui/projectdialog.h"
 
 #include <QTableWidgetItem>
 #include <QDebug>
@@ -14,6 +15,7 @@
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QDateTime>
+#include <QIcon>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -218,14 +220,20 @@ void MainWindow::loadProjects()
 
     // add "All" item
     QListWidgetItem *allItem = new QListWidgetItem("● All");
-    allItem->setData(Qt::UserRole, 0);  // ID 0 = all
+    allItem->setData(Qt::UserRole, 0);
     ui->projectListWidget->addItem(allItem);
 
     // load projects from the database
     QList<Project> projects = Database::getAllProjects();
 
     for (const Project &project : projects) {
-        QListWidgetItem *item = new QListWidgetItem("📁 " + project.getName());
+        QString iconName = project.getColor();  // icon - folder, work, school...
+
+        QListWidgetItem *item = new QListWidgetItem(project.getName());
+
+        QIcon icon(":/icons/resources/icons/" + iconName + ".svg");
+        item->setIcon(icon);
+
         item->setData(Qt::UserRole, project.getId());
         ui->projectListWidget->addItem(item);
     }
@@ -233,7 +241,6 @@ void MainWindow::loadProjects()
     // select the first item (All)
     ui->projectListWidget->setCurrentRow(0);
 }
-
 void MainWindow::onProjectSelected()
 {
     QListWidgetItem *item = ui->projectListWidget->currentItem();
@@ -270,15 +277,19 @@ void MainWindow::loadTasksByProject(int projectId)
 
 void MainWindow::onNewProjectClicked()
 {
-    bool ok;
-    QString name = QInputDialog::getText(this, "New Project",
-                                         "Project name:", QLineEdit::Normal,
-                                         "", &ok);
+    ProjectDialog dialog(this);
 
-    if (ok && !name.isEmpty()) {
-        // TODO: add to database
-        qDebug() << "New project:" << name;
-        loadProjects();
+    if (dialog.exec() == QDialog::Accepted) {
+        QString name = dialog.getName();
+        QString icon = dialog.getIcon();
+
+        if (!name.isEmpty()) {
+            if (Database::insertProject(name, icon)) {
+                qDebug() << "Project created:" << name << "with icon:" << icon;
+                loadProjects();
+                loadDetailProjects();
+            }
+        }
     }
 }
 

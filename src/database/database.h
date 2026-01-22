@@ -17,6 +17,7 @@ public:
     static bool insertTask(const Task& task);
     static bool updateTask(const Task& task);
     static bool deleteTask(int taskId);
+    static bool insertProject(const QString& name, const QString& icon);
 
     static QList<Project> getAllProjects();
 

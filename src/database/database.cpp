@@ -202,3 +202,19 @@ QList<Task> Database::getTasksByProject(int projectId)
 
     return tasks;
 }
+
+bool Database::insertProject(const QString& name, const QString& icon)
+{
+    QSqlQuery query;
+    query.prepare("INSERT INTO projects (name, color) VALUES (:name, :color)");
+    query.bindValue(":name", name);
+    query.bindValue(":color", icon);  // save the icon name to color
+
+    if (!query.exec()) {
+        qDebug() << "Error inserting project:" << query.lastError().text();
+        return false;
+    }
+
+    qDebug() << "Project inserted:" << name;
+    return true;
+}

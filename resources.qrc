@@ -1,0 +1,10 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>resources/icons/folder.svg</file>
+        <file>resources/icons/work.svg</file>
+        <file>resources/icons/school.svg</file>
+        <file>resources/icons/home.svg</file>
+        <file>resources/icons/health.svg</file>
+        <file>resources/icons/shopping.svg</file>
+    </qresource>
+</RCC>
