@@ -23,7 +23,9 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle("Note App - Task Manager");
+    setWindowTitle("NoteNest");
+
+    ui->projectListWidget->setIconSize(QSize(16, 16));
 
     connect(ui->newTaskButton, &QPushButton::clicked,
             this, &MainWindow::onNewTaskClicked);
@@ -71,12 +73,34 @@ void MainWindow::loadTasks()
     for (int i = 0; i < tasks.size(); ++i) {
         const Task &task = tasks[i];
 
-        ui->taskTableWidget->setItem(i, 0,
-                                     new QTableWidgetItem(task.getTitle()));
-        ui->taskTableWidget->setItem(i, 1,
-                                     new QTableWidgetItem(task.getPriorityString()));
-        ui->taskTableWidget->setItem(i, 2,
-                                     new QTableWidgetItem(task.getStatusString()));
+        // title
+        ui->taskTableWidget->setItem(i, 0, new QTableWidgetItem(task.getTitle()));
+
+        // priority
+        QTableWidgetItem *priorityItem = new QTableWidgetItem(task.getPriorityString());
+
+        // set color according to priority
+        switch (task.getPriority()) {
+        case 0: // Low
+            priorityItem->setForeground(QBrush(QColor("#4CAF50")));  // green
+            break;
+        case 1: // Medium
+            priorityItem->setForeground(QBrush(QColor("#FFFBB1")));  // yellow
+            break;
+        case 2: // High
+            priorityItem->setForeground(QBrush(QColor("#FF9800")));  // orange
+            break;
+        case 3: // Critical
+            priorityItem->setForeground(QBrush(QColor("#F44336")));  // red
+            break;
+        }
+
+        ui->taskTableWidget->setItem(i, 1, priorityItem);
+
+        // status
+        ui->taskTableWidget->setItem(i, 2, new QTableWidgetItem(task.getStatusString()));
+
+        // deadline
         ui->taskTableWidget->setItem(i, 3,
                                      new QTableWidgetItem(task.getDeadline().toString("dd.MM.yyyy")));
     }
