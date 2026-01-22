@@ -162,8 +162,8 @@ background-color: white;
    <widget class="QWidget" name="rightPanel" native="true">
     <property name="geometry">
      <rect>
-      <x>690</x>
-      <y>20</y>
+      <x>700</x>
+      <y>0</y>
       <width>381</width>
       <height>581</height>
      </rect>
@@ -277,6 +277,20 @@ background-color: white;
           </widget>
          </item>
         </layout>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <layout class="QVBoxLayout" name="verticalLayout_5">
+       <item>
+        <widget class="QLabel" name="detailProjectComboBox_5">
+         <property name="text">
+          <string>Project:</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QComboBox" name="detailProjectComboBox"/>
        </item>
       </layout>
      </item>

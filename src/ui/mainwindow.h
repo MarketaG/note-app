@@ -36,6 +36,7 @@ private:
     void loadTasksByProject(int projectId);
     void showTaskDetail(const Task& task);
     void clearTaskDetail();
+    void loadDetailProjects();
 
     int currentTaskId = -1;
 };

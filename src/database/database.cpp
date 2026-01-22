@@ -109,7 +109,7 @@ bool Database::insertTask(const Task& task)
     query.bindValue(":priority", task.getPriority());
     query.bindValue(":status", task.getStatus());
     query.bindValue(":deadline", task.getDeadline());
-    query.bindValue(":project_id", 1);  // Default project
+    query.bindValue(":project_id", task.getProjectId());
 
     if (!query.exec()) {
         qDebug() << "Error inserting task:" << query.lastError().text();
@@ -124,7 +124,8 @@ bool Database::updateTask(const Task& task)
 {
     QSqlQuery query;
     query.prepare("UPDATE tasks SET title=:title, description=:description, "
-                  "priority=:priority, status=:status, deadline=:deadline "
+                  "priority=:priority, status=:status, deadline=:deadline, "
+                   "project_id=:project_id "
                   "WHERE id=:id");
 
     query.bindValue(":id", task.getId());
@@ -133,6 +134,7 @@ bool Database::updateTask(const Task& task)
     query.bindValue(":priority", task.getPriority());
     query.bindValue(":status", task.getStatus());
     query.bindValue(":deadline", task.getDeadline());
+    query.bindValue(":project_id", task.getProjectId());
 
     if (!query.exec()) {
         qDebug() << "Error updating:" << query.lastError().text();
