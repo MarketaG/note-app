@@ -5,6 +5,7 @@
 #include <QList>
 
 class Task;
+class Project;
 
 class Database
 {
@@ -12,9 +13,12 @@ public:
     static bool connect();
     static void createTables();
     static QList<Task> getAllTasks();
+    static QList<Task> getTasksByProject(int projectId);
     static bool insertTask(const Task& task);
     static bool updateTask(const Task& task);
     static bool deleteTask(int taskId);
+
+    static QList<Project> getAllProjects();
 
 private:
     static QString dbPath();

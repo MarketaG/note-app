@@ -15,13 +15,15 @@ SOURCES += \
     src/ui/mainwindow.cpp \
     src/database/database.cpp \
     src/models/task.cpp \
-    src/ui/taskdialog.cpp
+    src/ui/taskdialog.cpp \
+     src/models/project.cpp
 
 HEADERS += \
     src/ui/mainwindow.h \
     src/database/database.h \
     src/models/task.h \
-    src/ui/taskdialog.h
+    src/ui/taskdialog.h \
+    src/models/project.h
 
 FORMS += \
     src/ui/mainwindow.ui \

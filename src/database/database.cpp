@@ -7,6 +7,7 @@
 #include <QCoreApplication>
 
 #include "models/task.h"
+#include "models/project.h"
 
 QString Database::dbPath()
 {
@@ -155,4 +156,47 @@ bool Database::deleteTask(int taskId)
 
     qDebug() << "Task deleted!";
     return true;
+}
+
+QList<Project> Database::getAllProjects()
+{
+    QList<Project> projects;
+    QSqlQuery query("SELECT id, name, color FROM projects ORDER BY name");
+
+    while (query.next()) {
+        Project project(
+            query.value(0).toInt(),
+            query.value(1).toString(),
+            query.value(2).toString()
+            );
+        projects.append(project);
+    }
+
+    qDebug() << "Loaded" << projects.size() << "projects";
+    return projects;
+}
+
+QList<Task> Database::getTasksByProject(int projectId)
+{
+    QList<Task> tasks;
+    QSqlQuery query;
+    query.prepare("SELECT id, title, description, priority, status, deadline, project_id "
+                  "FROM tasks WHERE project_id=:project_id");
+    query.bindValue(":project_id", projectId);
+    query.exec();
+
+    while (query.next()) {
+        Task task(
+            query.value(0).toInt(),
+            query.value(1).toString(),
+            query.value(2).toString(),
+            query.value(3).toInt(),
+            query.value(4).toInt(),
+            query.value(5).toDate(),
+            query.value(6).toInt()
+            );
+        tasks.append(task);
+    }
+
+    return tasks;
 }
