@@ -70,7 +70,7 @@ font: 10pt &quot;Ubuntu Sans&quot;;
           </font>
          </property>
          <property name="text">
-          <string>Project:</string>
+          <string>Category:</string>
          </property>
         </widget>
        </item>

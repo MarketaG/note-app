@@ -31,6 +31,8 @@ private slots:
     void onDetailDeleteClicked();
     void showProjectContextMenu(const QPoint &pos);
     void onDeleteProject();
+    void onSearchTextChanged(const QString &text);
+    void onSortChanged(int index);
 
 private:
     Ui::MainWindow *ui;

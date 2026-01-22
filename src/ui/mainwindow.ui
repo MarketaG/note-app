@@ -285,6 +285,12 @@ QLineEdit:read-only {
          </item>
          <item>
           <widget class="QComboBox" name="sortComboBox">
+           <property name="minimumSize">
+            <size>
+             <width>140</width>
+             <height>0</height>
+            </size>
+           </property>
            <property name="cursor">
             <cursorShape>PointingHandCursor</cursorShape>
            </property>

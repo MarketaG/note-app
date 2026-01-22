@@ -53,6 +53,12 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->projectListWidget, &QListWidget::customContextMenuRequested,
             this, &MainWindow::showProjectContextMenu);
 
+    connect(ui->searchLineEdit, &QLineEdit::textChanged,
+            this, &MainWindow::onSearchTextChanged);
+
+    connect(ui->sortComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &MainWindow::onSortChanged);
+
     loadProjects();
     loadTasks();
     clearTaskDetail();
@@ -537,5 +543,46 @@ void MainWindow::onDeleteProject()
             clearTaskDetail();
             loadTasks();  // show All
         }
+    }
+}
+
+void MainWindow::onSearchTextChanged(const QString &text)
+{
+    QString searchText = text.toLower();
+
+    for (int row = 0; row < ui->taskTableWidget->rowCount(); ++row) {
+        bool match = false;
+
+        // search in Title (column 0)
+        QTableWidgetItem *titleItem = ui->taskTableWidget->item(row, 0);
+        if (titleItem && titleItem->text().toLower().contains(searchText)) {
+            match = true;
+        }
+
+        // search in Description (we need to load it from the DB)
+        // or just search in title, priority, status
+
+        // show/hide row
+        ui->taskTableWidget->setRowHidden(row, !match);
+    }
+}
+
+void MainWindow::onSortChanged(int index)
+{
+    // 0 = Title, 1 = Priority, 2 = Status, 3 = Deadline
+
+    switch (index) {
+    case 0: // title
+        ui->taskTableWidget->sortItems(0, Qt::AscendingOrder);
+        break;
+    case 1: // priority
+        ui->taskTableWidget->sortItems(1, Qt::AscendingOrder);
+        break;
+    case 2: // status
+        ui->taskTableWidget->sortItems(2, Qt::AscendingOrder);
+        break;
+    case 3: // deadline
+        ui->taskTableWidget->sortItems(3, Qt::AscendingOrder);
+        break;
     }
 }
