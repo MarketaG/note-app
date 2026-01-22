@@ -12,6 +12,7 @@ public:
     static bool connect();
     static void createTables();
     static QList<Task> getAllTasks();
+    static bool insertTask(const Task& task);
 
 private:
     static QString dbPath();

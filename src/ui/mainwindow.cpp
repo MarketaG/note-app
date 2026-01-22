@@ -55,11 +55,12 @@ void MainWindow::loadTasks()
 void MainWindow::onNewTaskClicked()
 {
     TaskDialog dialog(this);
-
     if (dialog.exec() == QDialog::Accepted) {
         Task task = dialog.getTask();
-        qDebug() << "New task:" << task.getTitle();
 
-        loadTasks();
+        if (Database::insertTask(task)) {
+            qDebug() << "Task saved!";
+            loadTasks();  // Refresh tabulky
+        }
     }
 }

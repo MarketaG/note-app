@@ -96,3 +96,25 @@ QList<Task> Database::getAllTasks()
 
     return tasks;
 }
+
+bool Database::insertTask(const Task& task)
+{
+    QSqlQuery query;
+    query.prepare("INSERT INTO tasks (title, description, priority, status, deadline, project_id) "
+                  "VALUES (:title, :description, :priority, :status, :deadline, :project_id)");
+
+    query.bindValue(":title", task.getTitle());
+    query.bindValue(":description", task.getDescription());
+    query.bindValue(":priority", task.getPriority());
+    query.bindValue(":status", task.getStatus());
+    query.bindValue(":deadline", task.getDeadline());
+    query.bindValue(":project_id", 1);  // Default project
+
+    if (!query.exec()) {
+        qDebug() << "Error inserting task:" << query.lastError().text();
+        return false;
+    }
+
+    qDebug() << "Task inserted successfully!";
+    return true;
+}
