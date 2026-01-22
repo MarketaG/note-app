@@ -8,7 +8,7 @@ ui(new Ui::ProjectDialog)
 {
 ui->setupUi(this);
 
-setWindowTitle("New Project");
+setWindowTitle("Add New Category");
 
 // add icons to ComboBox
 ui->iconComboBox->addItem(QIcon(":/icons/resources/icons/folder.svg"), "Folder", "folder");
