@@ -218,3 +218,18 @@ bool Database::insertProject(const QString& name, const QString& icon)
     qDebug() << "Project inserted:" << name;
     return true;
 }
+
+bool Database::deleteProject(int projectId)
+{
+    QSqlQuery query;
+    query.prepare("DELETE FROM projects WHERE id=:id");
+    query.bindValue(":id", projectId);
+
+    if (!query.exec()) {
+        qDebug() << "Error deleting project:" << query.lastError().text();
+        return false;
+    }
+
+    qDebug() << "Project deleted!";
+    return true;
+}

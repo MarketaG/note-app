@@ -28,6 +28,8 @@ private slots:
     void onTaskSelected();
     void onDetailSaveClicked();
     void onDetailDeleteClicked();
+    void showProjectContextMenu(const QPoint &pos);
+    void onDeleteProject();
 
 private:
     Ui::MainWindow *ui;

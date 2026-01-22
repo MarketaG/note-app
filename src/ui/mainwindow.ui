@@ -33,7 +33,7 @@
     <property name="geometry">
      <rect>
       <x>20</x>
-      <y>20</y>
+      <y>30</y>
       <width>201</width>
       <height>581</height>
      </rect>
@@ -90,7 +90,7 @@ background-color: white;
     <property name="geometry">
      <rect>
       <x>230</x>
-      <y>20</y>
+      <y>30</y>
       <width>451</width>
       <height>581</height>
      </rect>
@@ -163,7 +163,7 @@ background-color: white;
     <property name="geometry">
      <rect>
       <x>700</x>
-      <y>0</y>
+      <y>30</y>
       <width>381</width>
       <height>581</height>
      </rect>

@@ -47,6 +47,10 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->detailDeleteButton, &QPushButton::clicked,
             this, &MainWindow::onDetailDeleteClicked);
 
+    ui->projectListWidget->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(ui->projectListWidget, &QListWidget::customContextMenuRequested,
+            this, &MainWindow::showProjectContextMenu);
+
     loadProjects();
     loadTasks();
     clearTaskDetail();
@@ -450,5 +454,69 @@ void MainWindow::loadDetailProjects()
 
     for (const Project &project : projects) {
         ui->detailProjectComboBox->addItem(project.getName(), project.getId());
+    }
+}
+
+void MainWindow::showProjectContextMenu(const QPoint &pos)
+{
+    QListWidgetItem *item = ui->projectListWidget->itemAt(pos);
+    if (!item) return;
+
+    int projectId = item->data(Qt::UserRole).toInt();
+
+    // Nelze smazat "All"
+    if (projectId == 0) return;
+
+    QMenu contextMenu(this);
+    QAction *deleteAction = contextMenu.addAction("Delete Project");
+
+    QAction *selectedAction = contextMenu.exec(ui->projectListWidget->mapToGlobal(pos));
+
+    if (selectedAction == deleteAction) {
+        onDeleteProject();
+    }
+}
+
+void MainWindow::onDeleteProject()
+{
+    QListWidgetItem *item = ui->projectListWidget->currentItem();
+    if (!item) return;
+
+    int projectId = item->data(Qt::UserRole).toInt();
+
+    // cannot delete "All"
+    if (projectId == 0) {
+        QMessageBox::warning(this, "Cannot Delete", "Cannot delete 'All' category.");
+        return;
+    }
+
+    // check how many tasks the project has
+    QList<Task> tasks = Database::getTasksByProject(projectId);
+
+    if (!tasks.isEmpty()) {
+        // the project contains task
+        QMessageBox::warning(this, "Cannot Delete Category",
+                             QString("This project contains %1 task(s).\n\n"
+                                     "Please move or delete all tasks before deleting the project.")
+                                 .arg(tasks.size()));
+        return;
+    }
+
+    // the project is empty - we can delete it
+    QString projectName = item->text();
+
+    QMessageBox::StandardButton reply;
+    reply = QMessageBox::question(this, "Delete Category",
+                                  "Are you sure you want to delete category:\n" + projectName + "?",
+                                  QMessageBox::Yes | QMessageBox::No);
+
+    if (reply == QMessageBox::Yes) {
+        if (Database::deleteProject(projectId)) {
+            qDebug() << "Project deleted:" << projectName;
+            loadProjects();
+            loadDetailProjects();
+            clearTaskDetail();
+            loadTasks();  // show All
+        }
     }
 }
