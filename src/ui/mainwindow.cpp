@@ -13,6 +13,7 @@
 #include <QPoint>
 #include <QMessageBox>
 #include <QInputDialog>
+#include <QDateTime>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -35,8 +36,18 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->newProjectButton, &QPushButton::clicked,
             this, &MainWindow::onNewProjectClicked);
 
+    connect(ui->taskTableWidget, &QTableWidget::itemClicked,
+            this, &MainWindow::onTaskSelected);
+
+    connect(ui->detailSaveButton, &QPushButton::clicked,
+            this, &MainWindow::onDetailSaveClicked);
+
+    connect(ui->detailDeleteButton, &QPushButton::clicked,
+            this, &MainWindow::onDetailDeleteClicked);
+
     loadProjects();
     loadTasks();
+     clearTaskDetail();
 }
 
 MainWindow::~MainWindow()
@@ -68,13 +79,28 @@ void MainWindow::loadTasks()
 
 void MainWindow::onNewTaskClicked()
 {
+    // find out the current project
+    QListWidgetItem *item = ui->projectListWidget->currentItem();
+    int projectId = 1;  // default
+    if (item) {
+        projectId = item->data(Qt::UserRole).toInt();
+        if (projectId == 0) projectId = 1;  // "All" > use default
+    }
+
     TaskDialog dialog(this);
     if (dialog.exec() == QDialog::Accepted) {
         Task task = dialog.getTask();
+        task.setProjectId(projectId);  // set up the right project
 
         if (Database::insertTask(task)) {
             qDebug() << "Task saved!";
-            loadTasks();
+
+            // refresh according to the selected project
+            if (item && item->data(Qt::UserRole).toInt() == 0) {
+                loadTasks();  // All
+            } else {
+                onProjectSelected();  // refresh current project
+            }
         }
     }
 }
@@ -223,5 +249,118 @@ void MainWindow::onNewProjectClicked()
         // TODO: add to database
         qDebug() << "New project:" << name;
         loadProjects();
+    }
+}
+
+void MainWindow::onTaskSelected()
+{
+    int currentRow = ui->taskTableWidget->currentRow();
+    if (currentRow < 0) return;
+
+    // find out which category is selected
+    QListWidgetItem *item = ui->projectListWidget->currentItem();
+    int selectedProjectId = item ? item->data(Qt::UserRole).toInt() : 0;
+
+    // load tasks according to the selected category
+    QList<Task> tasks;
+    if (selectedProjectId == 0) {
+        tasks = Database::getAllTasks();  // all
+    } else {
+        tasks = Database::getTasksByProject(selectedProjectId);  // selected category
+    }
+
+    if (currentRow >= tasks.size()) return;
+
+    Task task = tasks[currentRow];
+    showTaskDetail(task);
+
+    qDebug() << "Selected task:" << task.getTitle() << "from project:" << task.getProjectId();
+}
+
+void MainWindow::showTaskDetail(const Task& task)
+{
+    currentTaskId = task.getId();
+
+    ui->detailTitleLineEdit->setText(task.getTitle());
+    ui->detailDescriptionTextEdit->setPlainText(task.getDescription());
+    ui->detailPriorityComboBox->setCurrentIndex(task.getPriority());
+    ui->detailStatusComboBox->setCurrentIndex(task.getStatus());
+    ui->detailDeadlineDateEdit->setDate(task.getDeadline());
+
+    // update the date (label currentTime)
+    ui->currentTime->setText(QDateTime::currentDateTime().toString("dd/MM/yyyy"));
+
+    qDebug() << "Showing task:" << task.getTitle();
+}
+
+void MainWindow::clearTaskDetail()
+{
+    currentTaskId = -1;
+
+    ui->detailTitleLineEdit->clear();
+    ui->detailDescriptionTextEdit->clear();
+    ui->detailPriorityComboBox->setCurrentIndex(0);
+    ui->detailStatusComboBox->setCurrentIndex(0);
+    ui->detailDeadlineDateEdit->setDate(QDate::currentDate());
+    ui->currentTime->setText("");
+}
+
+void MainWindow::onDetailSaveClicked()
+{
+    if (currentTaskId == -1) {
+        qDebug() << "No task selected";
+        return;
+    }
+
+    // find out the current project
+    QListWidgetItem *item = ui->projectListWidget->currentItem();
+    int projectId = 1;  // default
+    if (item) {
+        projectId = item->data(Qt::UserRole).toInt();
+        if (projectId == 0) projectId = 1;  // "All" > use default
+    }
+
+    Task updatedTask(
+        currentTaskId,
+        ui->detailTitleLineEdit->text(),
+        ui->detailDescriptionTextEdit->toPlainText(),
+        ui->detailPriorityComboBox->currentIndex(),
+        ui->detailStatusComboBox->currentIndex(),
+        ui->detailDeadlineDateEdit->date(),
+        projectId  // use current project
+        );
+
+    if (Database::updateTask(updatedTask)) {
+        qDebug() << "Task saved!";
+
+        // refresh according to the selected project
+        if (item && item->data(Qt::UserRole).toInt() == 0) {
+            loadTasks();  // All
+        } else {
+            onProjectSelected();  // refresh current project
+        }
+
+        showTaskDetail(updatedTask);
+    }
+}
+
+void MainWindow::onDetailDeleteClicked()
+{
+    if (currentTaskId == -1) {
+        qDebug() << "No task selected";
+        return;
+    }
+
+    QMessageBox::StandardButton reply;
+    reply = QMessageBox::question(this, "Delete Task",
+                                  "Are you sure you want to delete this task?",
+                                  QMessageBox::Yes | QMessageBox::No);
+
+    if (reply == QMessageBox::Yes) {
+        if (Database::deleteTask(currentTaskId)) {
+            qDebug() << "Task deleted!";
+            clearTaskDetail();
+            loadTasks();
+        }
     }
 }

@@ -2,6 +2,9 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QPoint>
+
+class Task;
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -22,12 +25,19 @@ private slots:
     void onDeleteTask();
     void onProjectSelected();
     void onNewProjectClicked();
+    void onTaskSelected();
+    void onDetailSaveClicked();
+    void onDetailDeleteClicked();
 
 private:
     Ui::MainWindow *ui;
     void loadTasks();
     void loadProjects();
     void loadTasksByProject(int projectId);
+    void showTaskDetail(const Task& task);
+    void clearTaskDetail();
+
+    int currentTaskId = -1;
 };
 
 #endif // MAINWINDOW_H

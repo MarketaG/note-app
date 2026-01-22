@@ -20,6 +20,7 @@ public:
     int getProjectId() const { return m_projectId; }
 
     void setId(int id) { m_id = id; }
+    void setProjectId(int projectId) { m_projectId = projectId; }
 
     QString getPriorityString() const;
     QString getStatusString() const;
