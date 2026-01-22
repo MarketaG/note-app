@@ -19,6 +19,8 @@ public:
     QDate getDeadline() const { return m_deadline; }
     int getProjectId() const { return m_projectId; }
 
+    void setId(int id) { m_id = id; }
+
     QString getPriorityString() const;
     QString getStatusString() const;
 

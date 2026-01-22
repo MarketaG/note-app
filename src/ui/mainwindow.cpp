@@ -10,6 +10,7 @@
 #include <QPushButton>
 #include <QMenu>
 #include <QPoint>
+#include <QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -89,10 +90,61 @@ void MainWindow::showContextMenu(const QPoint &pos)
 
 void MainWindow::onEditTask()
 {
-    qDebug() << "Edit task - TODO";
+    int currentRow = ui->taskTableWidget->currentRow();
+
+    if (currentRow < 0) {
+        qDebug() << "No task selected";
+        return;
+    }
+
+    QList<Task> tasks = Database::getAllTasks();
+    if (currentRow >= tasks.size()) {
+        return;
+    }
+
+    Task task = tasks[currentRow];
+
+    TaskDialog dialog(this);
+    dialog.setWindowTitle("Edit Task");
+    dialog.setTask(task);
+
+    if (dialog.exec() == QDialog::Accepted) {
+        Task updatedTask = dialog.getTask();
+        updatedTask.setId(task.getId());  // keep original ID
+
+        if (Database::updateTask(updatedTask)) {
+            qDebug() << "Task updated!";
+            loadTasks();
+        }
+    }
 }
 
 void MainWindow::onDeleteTask()
 {
-    qDebug() << "Delete task - TODO";
+    int currentRow = ui->taskTableWidget->currentRow();
+
+    if (currentRow < 0) {
+        qDebug() << "No task selected";
+        return;
+    }
+
+    QList<Task> tasks = Database::getAllTasks();
+    if (currentRow >= tasks.size()) {
+        return;
+    }
+
+    Task task = tasks[currentRow];
+
+    // confirmation dialog
+    QMessageBox::StandardButton reply;
+    reply = QMessageBox::question(this, "Delete Task",
+                                  "Are you sure you want to delete: " + task.getTitle() + "?",
+                                  QMessageBox::Yes | QMessageBox::No);
+
+    if (reply == QMessageBox::Yes) {
+        if (Database::deleteTask(task.getId())) {
+            qDebug() << "Task deleted!";
+            loadTasks();
+        }
+    }
 }

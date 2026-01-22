@@ -118,3 +118,41 @@ bool Database::insertTask(const Task& task)
     qDebug() << "Task inserted successfully!";
     return true;
 }
+
+bool Database::updateTask(const Task& task)
+{
+    QSqlQuery query;
+    query.prepare("UPDATE tasks SET title=:title, description=:description, "
+                  "priority=:priority, status=:status, deadline=:deadline "
+                  "WHERE id=:id");
+
+    query.bindValue(":id", task.getId());
+    query.bindValue(":title", task.getTitle());
+    query.bindValue(":description", task.getDescription());
+    query.bindValue(":priority", task.getPriority());
+    query.bindValue(":status", task.getStatus());
+    query.bindValue(":deadline", task.getDeadline());
+
+    if (!query.exec()) {
+        qDebug() << "Error updating:" << query.lastError().text();
+        return false;
+    }
+
+    qDebug() << "Task updated!";
+    return true;
+}
+
+bool Database::deleteTask(int taskId)
+{
+    QSqlQuery query;
+    query.prepare("DELETE FROM tasks WHERE id=:id");
+    query.bindValue(":id", taskId);
+
+    if (!query.exec()) {
+        qDebug() << "Error deleting:" << query.lastError().text();
+        return false;
+    }
+
+    qDebug() << "Task deleted!";
+    return true;
+}

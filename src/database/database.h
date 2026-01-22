@@ -13,6 +13,8 @@ public:
     static void createTables();
     static QList<Task> getAllTasks();
     static bool insertTask(const Task& task);
+    static bool updateTask(const Task& task);
+    static bool deleteTask(int taskId);
 
 private:
     static QString dbPath();
