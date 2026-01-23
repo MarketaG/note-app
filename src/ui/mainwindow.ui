@@ -301,6 +301,11 @@ background-color: rgb(16, 21, 26);</string>
            </property>
            <item>
             <property name="text">
+             <string>Sort by</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
              <string>Sort by: Title</string>
             </property>
            </item>
@@ -477,6 +482,12 @@ color: rgb(255, 255, 255);</string>
          </item>
          <item>
           <widget class="QLabel" name="currentTime">
+           <property name="minimumSize">
+            <size>
+             <width>100</width>
+             <height>0</height>
+            </size>
+           </property>
            <property name="font">
             <font>
              <pointsize>10</pointsize>
@@ -486,7 +497,7 @@ color: rgb(255, 255, 255);</string>
             <string notr="true">color: rgb(192, 191, 188);</string>
            </property>
            <property name="text">
-            <string>22/01/2026</string>
+            <string/>
            </property>
           </widget>
          </item>

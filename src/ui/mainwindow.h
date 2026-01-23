@@ -36,6 +36,7 @@ private slots:
 
 private:
     Ui::MainWindow *ui;
+    QTimer *dateTimer;
     void loadTasks();
     void loadProjects();
     void loadTasksByProject(int projectId);

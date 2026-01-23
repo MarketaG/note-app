@@ -16,6 +16,7 @@
 #include <QInputDialog>
 #include <QDateTime>
 #include <QIcon>
+#include <QTimer>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -63,10 +64,22 @@ MainWindow::MainWindow(QWidget *parent)
     loadTasks();
     clearTaskDetail();
     loadDetailProjects();
+
+    ui->currentTime->setText(QDateTime::currentDateTime().toString("dd/MM/yyyy HH:mm"));
+
+    dateTimer = new QTimer(this);
+    connect(dateTimer, &QTimer::timeout, this, [this]() {
+        ui->currentTime->setText(QDateTime::currentDateTime().toString("dd/MM/yyyy HH:mm"));
+    });
+    dateTimer->start(60000);
 }
 
 MainWindow::~MainWindow()
 {
+    if (dateTimer) {
+        dateTimer->stop();
+        delete dateTimer;
+    }
     delete ui;
 }
 
@@ -569,19 +582,24 @@ void MainWindow::onSearchTextChanged(const QString &text)
 
 void MainWindow::onSortChanged(int index)
 {
-    // 0 = Title, 1 = Priority, 2 = Status, 3 = Deadline
+    if (index == 0) {
+        // "Sort by" placeholder - do nothing
+        return;
+    }
+
+    // 0 = Header, 1 = Title, 2 = Priority, 3 = Status, 4 = Deadline
 
     switch (index) {
-    case 0: // title
+    case 1: // title
         ui->taskTableWidget->sortItems(0, Qt::AscendingOrder);
         break;
-    case 1: // priority
+    case 2: // priority
         ui->taskTableWidget->sortItems(1, Qt::AscendingOrder);
         break;
-    case 2: // status
+    case 23: // status
         ui->taskTableWidget->sortItems(2, Qt::AscendingOrder);
         break;
-    case 3: // deadline
+    case 4: // deadline
         ui->taskTableWidget->sortItems(3, Qt::AscendingOrder);
         break;
     }
