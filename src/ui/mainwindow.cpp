@@ -62,6 +62,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->sortComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &MainWindow::onSortChanged);
 
+    connect(ui->taskTableWidget, &QTableWidget::itemChanged,
+            this, &MainWindow::onTaskItemChanged);
+
     loadProjects();
     loadTasks();
     clearTaskDetail();
@@ -128,9 +131,15 @@ void MainWindow::loadTasks()
     for (int i = 0; i < tasks.size(); ++i) {
         const Task &task = tasks[i];
 
-        ui->taskTableWidget->setItem(i, 0, new QTableWidgetItem(task.getTitle()));
+        ui->taskTableWidget->setItem(i, 0, createTitleItem(task));
         ui->taskTableWidget->setItem(i, 1, createPriorityItem(task));
-        ui->taskTableWidget->setItem(i, 2, new QTableWidgetItem(task.getStatusString()));
+
+        QTableWidgetItem *statusItem = new QTableWidgetItem(task.getStatusString());
+        if (task.getStatus() == 2) {  // Completed
+            statusItem->setForeground(QBrush(QColor("#D2FFBF")));  // green
+        }
+
+        ui->taskTableWidget->setItem(i, 2, statusItem);
         ui->taskTableWidget->setItem(i, 3, new QTableWidgetItem(task.getDeadline().toString("dd.MM.yyyy")));
     }
 
@@ -322,9 +331,14 @@ void MainWindow::loadTasksByProject(int projectId)
     for (int i = 0; i < tasks.size(); ++i) {
         const Task &task = tasks[i];
 
-        ui->taskTableWidget->setItem(i, 0, new QTableWidgetItem(task.getTitle()));
+        ui->taskTableWidget->setItem(i, 0, createTitleItem(task));
         ui->taskTableWidget->setItem(i, 1, createPriorityItem(task));
-        ui->taskTableWidget->setItem(i, 2, new QTableWidgetItem(task.getStatusString()));
+
+        QTableWidgetItem *statusItem = new QTableWidgetItem(task.getStatusString());
+        if (task.getStatus() == 2) {  // Completed
+            statusItem->setForeground(QBrush(QColor("#D2FFBF")));  // green
+        }
+        ui->taskTableWidget->setItem(i, 2, statusItem);
         ui->taskTableWidget->setItem(i, 3, new QTableWidgetItem(task.getDeadline().toString("dd.MM.yyyy")));
     }
 
@@ -516,7 +530,6 @@ void MainWindow::showProjectContextMenu(const QPoint &pos)
 
     int projectId = item->data(Qt::UserRole).toInt();
 
-    // Nelze smazat "All"
     if (projectId == 0) return;
 
     QMenu contextMenu(this);
@@ -702,4 +715,84 @@ void MainWindow::exportToCSV(const QList<Task>& tasks, const QString& defaultNam
                              QString("Exported %1 tasks to:\n%2")
                                  .arg(tasks.size())
                                  .arg(fileName));
+}
+
+QTableWidgetItem* MainWindow::createTitleItem(const Task& task)
+{
+    QTableWidgetItem *titleItem = new QTableWidgetItem(task.getTitle());
+
+    // add checkbox
+    titleItem->setFlags(titleItem->flags() | Qt::ItemIsUserCheckable);
+
+    // set the checkbox state according to the status
+    if (task.getStatus() == 2) {  // completed
+        titleItem->setCheckState(Qt::Checked);
+
+        // strikethrough text
+        QFont font = titleItem->font();
+        font.setStrikeOut(true);
+        titleItem->setFont(font);
+        titleItem->setForeground(QBrush(QColor("#999999")));  // grey barva
+    } else {
+        titleItem->setCheckState(Qt::Unchecked);
+    }
+
+    return titleItem;
+}
+
+void MainWindow::onTaskItemChanged(QTableWidgetItem *item)
+{
+
+
+    // ignore the changes we make
+    if (m_updatingTaskItem) return;
+
+    if (item->column() != 0) return;
+
+    int row = item->row();
+
+    QListWidgetItem *projectItem = ui->projectListWidget->currentItem();
+    int selectedProjectId = projectItem ? projectItem->data(Qt::UserRole).toInt() : 0;
+
+    QList<Task> tasks;
+    if (selectedProjectId == 0) {
+        tasks = Database::getAllTasks();
+    } else {
+        tasks = Database::getTasksByProject(selectedProjectId);
+    }
+
+    if (row >= tasks.size()) return;
+
+    Task task = tasks[row];
+    int newStatus = (item->checkState() == Qt::Checked) ? 2 : 0;
+
+    if (task.getStatus() == newStatus) return;
+
+    task.setStatus(newStatus);
+    Database::updateTask(task);
+
+    // set flag
+    m_updatingTaskItem = true;
+
+    QFont font = item->font();
+    if (task.getStatus() == 2) {
+        font.setStrikeOut(true);
+        item->setFont(font);
+        item->setForeground(QBrush(QColor("#999999")));
+    } else {
+        font.setStrikeOut(false);
+        item->setFont(font);
+        item->setForeground(QBrush(QColor("#000000")));
+    }
+
+    QTableWidgetItem *statusItem = new QTableWidgetItem(task.getStatusString());
+    if (task.getStatus() == 2) {  // Completed
+        statusItem->setForeground(QBrush(QColor("#D2FFBF")));  // green
+    }
+    ui->taskTableWidget->setItem(row, 2, statusItem);
+
+    // clear flag
+    m_updatingTaskItem = false;
+
+    qDebug() << "Task" << task.getTitle() << "marked as" << task.getStatusString();
 }

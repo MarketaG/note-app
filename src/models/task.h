@@ -18,6 +18,7 @@ public:
     int getStatus() const { return m_status; }
     QDate getDeadline() const { return m_deadline; }
     int getProjectId() const { return m_projectId; }
+    void setStatus(int status) { m_status = status; }
 
     void setId(int id) { m_id = id; }
     void setProjectId(int projectId) { m_projectId = projectId; }

@@ -35,6 +35,7 @@ private slots:
     void onSortChanged(int index);
     void onExportAll();
     void onExportCurrent();
+    void onTaskItemChanged(QTableWidgetItem *item);
 
 private:
     Ui::MainWindow *ui;
@@ -45,8 +46,10 @@ private:
     void showTaskDetail(const Task& task);
     void clearTaskDetail();
     void loadDetailProjects();
+    QTableWidgetItem* createTitleItem(const Task& task);
     QTableWidgetItem* createPriorityItem(const Task& task);
     void exportToCSV(const QList<Task>& tasks, const QString& defaultName);
+    bool m_updatingTaskItem = false;
 
     int currentTaskId = -1;
 };

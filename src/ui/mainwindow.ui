@@ -369,6 +369,7 @@ border: none;
 gridline-color: transparent;
 
 outline: 0;
+color: white;
 
 }
 
