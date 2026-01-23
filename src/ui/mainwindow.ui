@@ -326,6 +326,24 @@ background-color: rgb(16, 21, 26);</string>
            </item>
           </widget>
          </item>
+         <item>
+          <widget class="QToolButton" name="exportButton">
+           <property name="styleSheet">
+            <string notr="true">padding:8px;
+font: 10pt &quot;Ubuntu Sans&quot;;
+background-color: rgb(16, 21, 26);</string>
+           </property>
+           <property name="text">
+            <string>...</string>
+           </property>
+           <property name="popupMode">
+            <enum>QToolButton::InstantPopup</enum>
+           </property>
+           <property name="toolButtonStyle">
+            <enum>Qt::ToolButtonTextOnly</enum>
+           </property>
+          </widget>
+         </item>
         </layout>
        </item>
        <item>

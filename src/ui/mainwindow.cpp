@@ -17,6 +17,8 @@
 #include <QDateTime>
 #include <QIcon>
 #include <QTimer>
+#include <QFileDialog>
+#include <QTextStream>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -72,6 +74,18 @@ MainWindow::MainWindow(QWidget *parent)
         ui->currentTime->setText(QDateTime::currentDateTime().toString("dd/MM/yyyy HH:mm"));
     });
     dateTimer->start(60000);
+
+    QMenu *exportMenu = new QMenu(this);
+    QAction *exportAllAction = exportMenu->addAction("Export All Tasks (CSV)");
+    QAction *exportCurrentAction = exportMenu->addAction("Export Current Project (CSV)");
+
+    ui->exportButton->setMenu(exportMenu);
+
+    connect(exportAllAction, &QAction::triggered,
+            this, &MainWindow::onExportAll);
+
+    connect(exportCurrentAction, &QAction::triggered,
+            this, &MainWindow::onExportCurrent);
 }
 
 MainWindow::~MainWindow()
@@ -603,4 +617,89 @@ void MainWindow::onSortChanged(int index)
         ui->taskTableWidget->sortItems(3, Qt::AscendingOrder);
         break;
     }
+}
+
+void MainWindow::onExportAll()
+{
+    QList<Task> tasks = Database::getAllTasks();
+    exportToCSV(tasks, "all_tasks");
+}
+
+void MainWindow::onExportCurrent()
+{
+    QListWidgetItem *item = ui->projectListWidget->currentItem();
+    if (!item) return;
+
+    int projectId = item->data(Qt::UserRole).toInt();
+    QString projectName = item->text().remove(QRegExp("[^a-zA-Z0-9_-]")); // clean up the name
+
+    QList<Task> tasks;
+    if (projectId == 0) {
+        tasks = Database::getAllTasks();
+    } else {
+        tasks = Database::getTasksByProject(projectId);
+    }
+
+    exportToCSV(tasks, projectName);
+}
+
+void MainWindow::exportToCSV(const QList<Task>& tasks, const QString& defaultName)
+{
+    QString fileName = QFileDialog::getSaveFileName(
+        this,
+        "Export Tasks to CSV",
+        QDir::homePath() + "/" + defaultName + ".csv",
+        "CSV Files (*.csv);;All Files (*)"
+        );
+
+    if (fileName.isEmpty()) return;
+
+    QFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        QMessageBox::warning(this, "Export Failed", "Could not open file for writing.");
+        return;
+    }
+
+    QTextStream out(&file);
+
+    // Header
+    out << "Title,Description,Priority,Status,Deadline,Project\n";
+
+    // Data
+    for (const Task &task : tasks) {
+        // find the project name
+        QList<Project> projects = Database::getAllProjects();
+        QString projectName = "Unknown";
+        for (const Project &p : projects) {
+            if (p.getId() == task.getProjectId()) {
+                projectName = p.getName();
+                break;
+            }
+        }
+
+        // escape CSV (due to commas in the text)
+        QString title = task.getTitle();
+        QString desc = task.getDescription();
+
+        if (title.contains(',') || title.contains('"')) {
+            title = "\"" + title.replace("\"", "\"\"") + "\"";
+        }
+        if (desc.contains(',') || desc.contains('"')) {
+            desc = "\"" + desc.replace("\"", "\"\"") + "\"";
+        }
+
+        out << title << ","
+            << desc << ","
+            << task.getPriorityString() << ","
+            << task.getStatusString() << ","
+            << task.getDeadline().toString("dd.MM.yyyy") << ","
+            << projectName << "\n";
+    }
+
+    file.close();
+
+    QMessageBox::information(this, "Export Successful",
+                             QString("Exported %1 tasks to:\n%2")
+                                 .arg(tasks.size())
+                                 .arg(fileName));
 }

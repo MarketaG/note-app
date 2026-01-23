@@ -33,6 +33,8 @@ private slots:
     void onDeleteProject();
     void onSearchTextChanged(const QString &text);
     void onSortChanged(int index);
+    void onExportAll();
+    void onExportCurrent();
 
 private:
     Ui::MainWindow *ui;
@@ -44,6 +46,7 @@ private:
     void clearTaskDetail();
     void loadDetailProjects();
     QTableWidgetItem* createPriorityItem(const Task& task);
+    void exportToCSV(const QList<Task>& tasks, const QString& defaultName);
 
     int currentTaskId = -1;
 };
